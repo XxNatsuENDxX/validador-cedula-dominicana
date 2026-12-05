@@ -259,5 +259,26 @@
     });
   });
 
+  function syncApiExamplesOrigin() {
+    const origin = window.location.origin;
+    const ids = ['curl-post-code', 'curl-get-code'];
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (el && el.textContent) {
+        el.textContent = el.textContent.replace('http://localhost:5055', origin);
+      }
+    }
+
+    const copyIds = ['curl-post-copy', 'curl-get-copy'];
+    for (const id of copyIds) {
+      const btn = document.getElementById(id);
+      const raw = btn?.getAttribute('data-copy');
+      if (btn && raw) {
+        btn.setAttribute('data-copy', raw.replace('http://localhost:5055', origin));
+      }
+    }
+  }
+
+  syncApiExamplesOrigin();
   checkHealth();
 })();

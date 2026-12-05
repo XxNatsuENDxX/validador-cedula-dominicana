@@ -129,6 +129,10 @@ curl -X POST http://localhost:5055/api/cedula/validar \
    dotnet test
    ```
 
+## Despliegue en Vercel
+
+El repositorio incluye [vercel.json](vercel.json) y Serverless Functions de Node.js en `api/` (`api/health.js`, `api/cedula/validar.js` y `api/cedula/validar/[cedula].js`) que replican exactamente el mismo contrato REST y la lógica del algoritmo Módulo 10 del backend en C#. Esto permite desplegar el proyecto directamente en Vercel sirviendo la interfaz web desde `src/ValidadorCedula.Web/wwwroot` junto con los endpoints `/api/*`, mientras se conserva el proyecto ASP.NET Core para ejecución y pruebas locales con `.NET 10`.
+
 ## Uso de Inteligencia Artificial
 
 Se utilizaron herramientas de inteligencia artificial como apoyo durante el desarrollo del proyecto para la estructuración del servicio web, diseño de la interfaz, generación de pruebas unitarias y redacción de la documentación técnica.
