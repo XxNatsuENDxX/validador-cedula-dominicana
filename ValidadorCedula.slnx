@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ValidadorCedula.Web/ValidadorCedula.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ValidadorCedula.Tests/ValidadorCedula.Tests.csproj" />
+  </Folder>
+</Solution>

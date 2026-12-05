@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Validador de Cédula Dominicana — Algoritmo Módulo 10</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">RD</div>
+        <div>
+          <h1>Validador de Cédula de Identidad y Electoral</h1>
+          <p class="subtitle">Servicio Web REST y Aplicación de Verificación mediante el Algoritmo Módulo 10</p>
+        </div>
+      </div>
+      <div class="status-pill" id="api-status" title="Estado del servicio web">
+        <span class="status-dot"></span>
+        <span>Servicio Web activo</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <section class="card validator-card" aria-labelledby="titulo-validador">
+      <div class="card-header">
+        <h2 id="titulo-validador">Verificar Cédula Dominicana</h2>
+        <p>Ingrese los 11 dígitos con o sin guiones (formato <code>XXX-XXXXXXX-X</code>).</p>
+      </div>
+
+      <form id="cedula-form" class="validator-form" novalidate>
+        <label for="cedula-input" class="input-label">Número de Cédula</label>
+        <div class="input-row">
+          <input
+            id="cedula-input"
+            name="cedula"
+            type="text"
+            class="cedula-input"
+            placeholder="001-0000001-7"
+            maxlength="20"
+            inputmode="numeric"
+            autocomplete="off"
+            aria-describedby="input-hint"
+          />
+          <button type="submit" id="btn-validar" class="btn btn-primary">Validar Cédula</button>
+          <button type="button" id="btn-limpiar" class="btn btn-secondary">Limpiar</button>
+        </div>
+        <p id="input-hint" class="input-hint">
+          Ejemplo válido de prueba: <code>001-0000001-7</code> o sin guiones <code>00100000017</code>.
+        </p>
+      </form>
+
+      <div class="samples-box">
+        <span class="samples-label">Pruebas rápidas (datos sintéticos):</span>
+        <div class="samples-buttons">
+          <button type="button" class="sample-chip sample-valid" data-cedula="001-0000001-7">
+            Válida: 001-0000001-7
+          </button>
+          <button type="button" class="sample-chip sample-valid" data-cedula="001-0000014-0">
+            Válida (dígito 0): 001-0000014-0
+          </button>
+          <button type="button" class="sample-chip sample-valid" data-cedula="402-2345678-7">
+            Válida (serie 402): 402-2345678-7
+          </button>
+          <button type="button" class="sample-chip sample-invalid" data-cedula="402-2345678-8">
+            Inválida: 402-2345678-8
+          </button>
+        </div>
+      </div>
+
+      <section id="result-panel" class="result-panel hidden" aria-live="polite">
+        <div class="result-header">
+          <span id="result-badge" class="result-badge"></span>
+          <span id="result-code" class="result-code"></span>
+        </div>
+        <p id="result-message" class="result-message"></p>
+
+        <div id="metrics-grid" class="metrics-grid hidden">
+          <div class="metric-item">
+            <span class="metric-label">Cédula Formateada</span>
+            <strong id="metric-formatted" class="metric-value">-</strong>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Dígito Ingresado</span>
+            <strong id="metric-entered" class="metric-value">-</strong>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Dígito Esperado</span>
+            <strong id="metric-expected" class="metric-value">-</strong>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Suma Ponderada</span>
+            <strong id="metric-sum" class="metric-value">-</strong>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Residuo (mod 10)</span>
+            <strong id="metric-remainder" class="metric-value">-</strong>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section id="steps-card" class="card hidden" aria-labelledby="titulo-pasos">
+      <div class="card-header">
+        <h2 id="titulo-pasos">Desglose Paso a Paso del Algoritmo Módulo 10</h2>
+        <p id="formula-summary">Los primeros 10 dígitos se multiplican alternadamente por 1 y 2. Si el producto es mayor o igual a 10, se suman sus dígitos.</p>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="steps-table">
+          <thead>
+            <tr>
+              <th>Posición</th>
+              <th>Dígito</th>
+              <th>Peso (1/2)</th>
+              <th>Producto</th>
+              <th>Valor Reducido</th>
+            </tr>
+          </thead>
+          <tbody id="steps-tbody"></tbody>
+        </table>
+      </div>
+      <div id="formula-box" class="formula-box"></div>
+    </section>
+
+    <div class="bottom-grid">
+      <section class="card" aria-labelledby="titulo-historial">
+        <div class="card-header row-between">
+          <div>
+            <h2 id="titulo-historial">Historial de Validaciones (Sesión)</h2>
+            <p>Últimas cédulas verificadas en esta sesión.</p>
+          </div>
+          <button type="button" id="btn-clear-history" class="btn btn-ghost btn-sm">Limpiar historial</button>
+        </div>
+        <p id="history-empty" class="empty-state">Aún no se han realizado validaciones en esta sesión.</p>
+        <ul id="history-list" class="history-list"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="titulo-api">
+        <div class="card-header">
+          <h2 id="titulo-api">Documentación del Servicio Web (API REST)</h2>
+          <p>Consuma el validador directamente desde cualquier cliente HTTP, Postman o aplicación externa.</p>
+        </div>
+
+        <div class="api-endpoint">
+          <div class="endpoint-head">
+            <span class="http-method method-post">POST</span>
+            <code>/api/cedula/validar</code>
+          </div>
+          <div class="code-block-wrap">
+            <pre><code>curl -X POST http://localhost:5055/api/cedula/validar -H "Content-Type: application/json" -d "{\"cedula\":\"402-2345678-7\"}"</code></pre>
+            <button type="button" class="btn-copy" data-copy="curl -X POST http://localhost:5055/api/cedula/validar -H &quot;Content-Type: application/json&quot; -d &quot;{\&quot;cedula\&quot;:\&quot;402-2345678-7\&quot;}&quot;">Copiar</button>
+          </div>
+        </div>
+
+        <div class="api-endpoint">
+          <div class="endpoint-head">
+            <span class="http-method method-get">GET</span>
+            <code>/api/cedula/validar/{cedula}</code>
+          </div>
+          <div class="code-block-wrap">
+            <pre><code>curl http://localhost:5055/api/cedula/validar/402-2345678-7</code></pre>
+            <button type="button" class="btn-copy" data-copy="curl http://localhost:5055/api/cedula/validar/402-2345678-7">Copiar</button>
+          </div>
+        </div>
+
+        <div class="api-example">
+          <span class="samples-label">Ejemplo de respuesta JSON:</span>
+          <pre><code>{
+  "esValida": true,
+  "codigoEstado": "VALIDA",
+  "mensaje": "La cédula 402-2345678-7 es VÁLIDA según el algoritmo del módulo 10.",
+  "cedulaFormateada": "402-2345678-7",
+  "digitoVerificadorIngresado": 7,
+  "digitoVerificadorEsperado": 7,
+  "sumaPonderada": 43,
+  "residuoModulo10": 3
+}</code></pre>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Servicio Web de Validación de Cédula Dominicana — Algoritmo Módulo 10 &bull; ASP.NET Core Minimal API</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
